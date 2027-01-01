@@ -3,10 +3,10 @@ on:
   workflow_dispatch:
     inputs:
       headers_url:
-        description: "内核头文件 tar.gz 的直链（GitHub Release 附件）"
+        description: "https://github.com/hu-min/wifi_rt8189/releases/download/linux-headers-6.12.124-ophub.tar.gz/linux-headers-6.12.124-ophub.tar.gz"
         required: true
       kernel_ver:
-        description: "内核版本号，如 6.12.124-ophub"
+        description: "6.12.124-ophub"
         required: true
 
 jobs:
