@@ -1,0 +1,44 @@
+name: Build rtl8189fs (arm64)
+on:
+  workflow_dispatch:
+    inputs:
+      headers_url:
+        description: "内核头文件 tar.gz 的直链（GitHub Release 附件）"
+        required: true
+      kernel_ver:
+        description: "内核版本号，如 6.12.124-ophub"
+        required: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04        # glibc 2.39 ≥ 2.38，规避 modpost 问题
+    steps:
+      - name: Download rtl8189fs source
+        run: |
+          git clone --depth 1 -b rtl8189fs \
+            https://github.com/jwr000/rtl8189ES_linux.git rtl8189fs
+          # 或改用你手头的源码 zip 仓库
+
+      - name: Download kernel headers
+        run: |
+          curl -L -o headers.tgz "${{ github.event.inputs.headers_url }}"
+          sudo tar -xzf headers.tgz -C /usr/src/
+          echo "KSRC=/usr/src/linux-headers-${{ github.event.inputs.kernel_ver }}" >> $GITHUB_ENV
+
+      - name: Install aarch64 cross compiler (GCC 14+)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-14-aarch64-linux-gnu
+          # GCC 14 起支持 -fmin-function-alignment，规避 GCC12 的坑
+
+      - name: Build module
+        run: |
+          cd rtl8189fs
+          make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
+               KSRC=${{ env.KSRC }} modules -j$(nproc)
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: 8189fs-${{ github.event.inputs.kernel_ver }}
+          path: rtl8189fs/8189fs.ko
