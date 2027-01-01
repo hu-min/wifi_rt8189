@@ -1,0 +1,1 @@
+模块已复制进 /lib/modules/6.12.124-ophub/kernel/drivers/net/wireless/ 并 depmod -a，重启后会按 SDIO ID 自动加载。现在两个接口可连：eth0（有线，当前 SSH 用的）和 wlan0。要不要连 WiFi？给我 SSID/密码即可，或者你在盒子上 nmcli device wifi connect "SSID" password "密码"。
